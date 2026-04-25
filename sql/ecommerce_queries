@@ -1,0 +1,67 @@
+SET SQL_SAFE_UPDATES = 0;
+
+update ecommerce set product_name = 'Luxury Sofa' where order_id = 3018;
+
+select * from ecommerce;
+
+/* Total Sales*/
+select sum(sales) as Total_sales
+from ecommerce;
+
+/*Total Profit*/
+select sum(profit) as Total_Profit
+from ecommerce;
+
+/* Count Orders*/
+select count(*)
+from ecommerce;
+
+/* Nagetive Profit rows */
+select *
+from ecommerce
+where profit < 0;
+
+/*Averages*/
+select avg(sales) as avg_sales, avg(profit) as avg_profit from ecommerce;
+
+/*total sales by category*/
+select sum(sales) as total_sales, category from ecommerce group by category;
+
+/*total sales by region*/
+select region, sum(profit) as total_profit from ecommerce group by region;
+
+/*high ticket orders*/
+select * from ecommerce where sales > 1000;
+
+/*furniture that is making a loss*/
+select * from ecommerce where category = 'Furniture' and profit < 0;
+
+/*Profit Classification*/
+select product_name, profit,
+CASE
+when profit < 0 then 'Loss'
+when profit between 0 and 100 then 'low profit'
+else 'High profit'
+end as category_profit
+from ecommerce;
+
+/*CTE*/
+with category_sales as( select category, sum(sales) as total_sales
+from ecommerce group by category)
+select * from category_sales where total_sales > 2000;
+
+/*Top Category*/
+select category, sum(sales) as total_sales from ecommerce 
+group by category
+order by total_sales desc limit 1;
+
+/*Ranking Products*/
+select product_name, sales,
+rank() over( order by sales desc) as sales_rank
+from ecommerce;
+
+/*Category Total per Row*/
+select product_name,
+category, sales,
+sum(sales) over( partition by category) as category_total
+from ecommerce;
